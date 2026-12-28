@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Studio Desk · Telegram Business demo</title>
+<style>
+*{box-sizing:border-box}body{margin:6vh auto;padding:0 18px;max-width:920px;background:#102337;color:#f6fafc;font:16px/1.5 system-ui}small{letter-spacing:2px;color:#85ded1}h1{font-size:36px;letter-spacing:-1px;margin:8px 0}main{display:grid;grid-template-columns:1.7fr 1fr;gap:18px;margin:28px 0}section,aside{background:#1e374d;border-radius:22px;padding:20px}section{background:#e6eff2;color:#163047}article{height:310px;overflow:auto}p{background:white;border-radius:14px;padding:10px 14px;width:fit-content;max-width:90%;white-space:pre-line}.out{margin-left:auto;background:#bdeee3}button,input{padding:10px;border:0;border-radius:10px;font:inherit;margin:3px 0}button{background:#96ecd8;color:#133448;cursor:pointer}button:hover{background:#72cfbc}input{min-width:0;flex:1}form{display:flex;gap:6px}#status{white-space:pre-line;line-height:2;margin:20px 0}footer{color:#b7cbd8;font-size:14px}@media(max-width:650px){main{grid-template-columns:1fr}}
+</style>
+<small>TELEGRAM BUSINESS / INTERACTIVE CONCEPT</small><h1>Studio Desk</h1>Try a customer enquiry. See when the studio owner needs to step in.
+<main><section><b>North Studio · Website design</b><article id="feed" aria-live="polite"></article>
+<div id="choices"></div><form id="compose"><input id="msg" aria-label="Customer message" placeholder="Ask about pricing…" required><button>Send</button></form></section>
+<aside><small>OWNER VIEW</small><div id="status" aria-live="polite"></div><button id="take">Take over</button> <button id="reset">Reset</button><hr><b>Try three paths</b><br>Ask about prices. Try a project with a ₹2,000 budget. Or choose a landing page, ₹8,000 and this week to see a priority alert.</aside></main>
+<footer>Offline simulation · Fictional pricing · Rule-based replies · No Telegram, AI or external messages. Reset clears the conversation.</footer>
+<script>
+const $=id=>document.getElementById(id)
+let s
+function reply(t){
+if(s.manual)return ''
+if(/human|person|owner|agent/i.test(t)){s.manual=true;return 'I’ll leave this chat with the owner.'}
+if(/price|pricing|cost|rates/i.test(t))return 'Landing pages start at ₹5,000 and stores at ₹12,000. Which do you need?'
+if(/hours|open/i.test(t))return 'Monday to Friday, 10 am to 6 pm India time.'
+if(/store|shop/i.test(t))s.service='Store'
+else if(/landing/i.test(t))s.service='Landing page'
+let n=t.replaceAll(',','').match(/(?:₹|budget\s*)(\d{3,7})|^(\d{3,7})$/i)
+if(n)s.budget=Number(n[1]||n[2])
+if(/this week|next week|this month|just browsing/i.test(t))s.when=t.match(/this week|next week|this month|just browsing/i)[0].toLowerCase()
+if(!s.service)return 'I can help with pricing, hours or a project. Landing page or online store?'
+if(!s.budget)return 'What budget do you have in mind in rupees?'
+let min=s.service==='Store'?12000:5000
+if(s.budget<min)return 'That’s below our starting price of ₹'+min+'. You can return if your budget changes.'
+if(!s.when)return 'When would you like to start?'
+if(s.when==='just browsing')return 'No rush. Come back when you have a start date.'
+s.alert=true;s.manual=true;return 'Thanks! The owner can review the scope and confirm availability here.'
+}
+function bubble(t,out){let el=document.createElement('p');el.textContent=t;if(out)el.className='out';$('feed').append(el);$('feed').scrollTop=$('feed').scrollHeight}
+function draw(){
+$('status').textContent=[s.alert?'● Priority enquiry':s.manual?'Owner handling chat':'○ No priority alert',s.service||'Service pending',s.budget?'₹'+s.budget:'Budget pending',s.when||'Timing pending',s.manual?'Automation paused':'Auto replies on'].join('\n')
+$('take').textContent=s.manual?'Resume automation':'Take over'
+$('choices').replaceChildren()
+for(let t of s.manual?['Thanks, I’ll wait.']:['Prices','Landing page','Store','₹2,000','₹8,000','₹15,000','This week','Just browsing','Human']){let b=document.createElement('button');b.textContent=t;b.onclick=()=>send(t);$('choices').append(b)}
+}
+function send(t){if(!t.trim())return;bubble(t,true);let r=reply(t.trim());if(r)bubble(r);draw()}
+function reset(){s={};$('feed').replaceChildren();$('msg').value='';bubble('Hi! What would you like to know about our website services?');draw()}
+$('compose').onsubmit=e=>{e.preventDefault();send($('msg').value);$('msg').value=''}
+$('take').onclick=()=>{s.manual=!s.manual;s.alert=false;draw()}
+$('reset').onclick=reset
+reset()
+</script>
